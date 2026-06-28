@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0e0e10;
+    --surface: #18181b;
+    --border: #27272a;
+    --text: #fafafa;
+    --muted: #52525b;
+    --accent: #6366f1;
+    --work: #3b82f6;
+    --school: #8b5cf6;
+    --ielts: #10b981;
+    --english: #f59e0b;
+    --sport: #ef4444;
+    --club: #ec4899;
+    --rest: #3f3f46;
+    --commute: #44403c;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    padding: 36px 28px;
+  }
+
+  header { margin-bottom: 32px; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  h1 span { color: var(--muted); font-weight: 300; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 64px repeat(7, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .cell {
+    background: var(--surface);
+    padding: 8px 6px;
+    display: flex;
+    align-items: center;
+  }
+
+  .time {
+    background: #111113;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    padding-left: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .dh {
+    background: #111113;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 4px;
+    gap: 1px;
+  }
+
+  .dh .dn {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .dh.sun .dn { color: var(--accent); opacity: 0.45; }
+
+  .sun-cell { background: #0c0c0e; }
+
+  .sun-label {
+    width: 100%;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.3;
+  }
+
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-weight: 500;
+    width: 100%;
+    line-height: 1.2;
+  }
+
+  .dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+  .t-sport   { background: color-mix(in srgb,var(--sport) 13%,transparent);   color:#fca5a5; } .t-sport .dot   { background:var(--sport); }
+  .t-school  { background: color-mix(in srgb,var(--school) 13%,transparent);  color:#c4b5fd; } .t-school .dot  { background:var(--school); }
+  .t-work    { background: color-mix(in srgb,var(--work) 13%,transparent);    color:#93c5fd; } .t-work .dot    { background:var(--work); }
+  .t-english { background: color-mix(in srgb,var(--english) 13%,transparent); color:#fcd34d; } .t-english .dot { background:var(--english); }
+  .t-club    { background: color-mix(in srgb,var(--club) 13%,transparent);    color:#f9a8d4; } .t-club .dot    { background:var(--club); }
+  .t-ielts   { background: color-mix(in srgb,var(--ielts) 13%,transparent);   color:#6ee7b7; } .t-ielts .dot   { background:var(--ielts); }
+  .t-rest    { background: color-mix(in srgb,var(--rest) 40%,transparent);    color:#71717a; } .t-rest .dot    { background:#52525b; }
+  .t-road    { background: color-mix(in srgb,var(--commute) 25%,transparent); color:#a8a29e; } .t-road .dot    { background:#78716c; }
+
+  .solid-block {
+    width: 100%;
+    height: 100%;
+    min-height: 36px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 4px 7px;
+    font-size: 10.5px;
+    font-weight: 500;
+    gap: 5px;
+  }
+  .solid-commute { background: #1c1917; color: #57534e; }
+  .solid-rest    { background: #18181b; color: #3f3f46; }
+
+  .empty { background: var(--surface); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 14px 12px;
+  }
+
+  .stat-n {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .stat-u { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .stat-l { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .stat-bar { height: 2px; border-radius: 2px; margin-top: 10px; opacity: 0.5; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .li { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .ld { width: 7px; height: 7px; border-radius: 50%; }
+
+  .note {
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">// weekly schedule</div>
+  <h1>Расписание <span>/ Арсен</span></h1>
+</header>
+
+<div class="grid">
+
+  <div class="cell dh time"></div>
+  <div class="cell dh"><span class="dn">Пн</span></div>
+  <div class="cell dh"><span class="dn">Вт</span></div>
+  <div class="cell dh"><span class="dn">Ср</span></div>
+  <div class="cell dh"><span class="dn">Чт</span></div>
+  <div class="cell dh"><span class="dn">Пт</span></div>
+  <div class="cell dh"><span class="dn">Сб</span></div>
+  <div class="cell dh sun"><span class="dn">Вс</span></div>
+
+  <!-- 09:00 Спорт -->
+  <div class="cell time">09:00</div>
+  <div class="cell"><span class="tag t-sport"><span class="dot"></span>🏋️ Зал</span></div>
+  <div class="cell"><span class="tag t-sport"><span class="dot"></span>🏃 Бег</span></div>
+  <div class="cell"><span class="tag t-sport"><span class="dot"></span>🏋️ Зал</span></div>
+  <div class="cell"><span class="tag t-sport"><span class="dot"></span>🏃 Бег</span></div>
+  <div class="cell"><span class="tag t-sport"><span class="dot"></span>🏋️ Зал</span></div>
+  <div class="cell empty"></div>
+  <div class="cell sun-cell"><span class="sun-label">выходной</span></div>
+
+  <!-- 11:00 Дорога -->
+  <div class="cell time">11:00</div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 12:00 Tomorrow School -->
+  <div class="cell time">12:00</div>
+  <div class="cell"><span class="tag t-school"><span class="dot"></span>🏫 Tomorrow</span></div>
+  <div class="cell"><span class="tag t-school"><span class="dot"></span>🏫 Tomorrow</span></div>
+  <div class="cell"><span class="tag t-school"><span class="dot"></span>🏫 Tomorrow</span></div>
+  <div class="cell"><span class="tag t-school"><span class="dot"></span>🏫 Tomorrow</span></div>
+  <div class="cell"><span class="tag t-school"><span class="dot"></span>🏫 Tomorrow</span></div>
+  <div class="cell"><span class="tag t-school"><span class="dot"></span>🏫 Tomorrow</span></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 15:00 Работа -->
+  <div class="cell time">15:00</div>
+  <div class="cell"><span class="tag t-work"><span class="dot"></span>💼 Работа</span></div>
+  <div class="cell"><span class="tag t-work"><span class="dot"></span>💼 Работа</span></div>
+  <div class="cell"><span class="tag t-work"><span class="dot"></span>💼 Работа</span></div>
+  <div class="cell"><span class="tag t-work"><span class="dot"></span>💼 Работа</span></div>
+  <div class="cell"><span class="tag t-work"><span class="dot"></span>💼 Работа</span></div>
+  <div class="cell empty"></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 17:30 Домой / Speaking -->
+  <div class="cell time">17:30</div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell"><span class="tag t-club"><span class="dot"></span>🗣 Speaking</span></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell"><span class="tag t-club"><span class="dot"></span>🗣 Speaking</span></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 18:30 Отдых -->
+  <div class="cell time">18:30</div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-commute">🚌</div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 19:00 Английский -->
+  <div class="cell time">19:00</div>
+  <div class="cell"><span class="tag t-english"><span class="dot"></span>📚 Английский</span></div>
+  <div class="cell"><span class="tag t-english"><span class="dot"></span>📚 Английский</span></div>
+  <div class="cell"><span class="tag t-english"><span class="dot"></span>📚 Английский</span></div>
+  <div class="cell"><span class="tag t-english"><span class="dot"></span>📚 Английский</span></div>
+  <div class="cell"><span class="tag t-english"><span class="dot"></span>📚 Английский</span></div>
+  <div class="cell"><span class="tag t-english"><span class="dot"></span>📚 Английский</span></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 21:00 Отдых -->
+  <div class="cell time">21:00</div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 21:30 TopTier -->
+  <div class="cell time">21:30</div>
+  <div class="cell"><span class="tag t-ielts"><span class="dot"></span>🎓 TopTier</span></div>
+  <div class="cell empty"></div>
+  <div class="cell"><span class="tag t-ielts"><span class="dot"></span>🎓 TopTier</span></div>
+  <div class="cell empty"></div>
+  <div class="cell"><span class="tag t-ielts"><span class="dot"></span>🎓 TopTier</span></div>
+  <div class="cell empty"></div>
+  <div class="cell sun-cell"></div>
+
+  <!-- 23:00 -->
+  <div class="cell time">23:00</div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell" style="padding:4px;"><div class="solid-block solid-rest"></div></div>
+  <div class="cell sun-cell"></div>
+
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-n" style="color:#c4b5fd">21<span class="stat-u">ч</span></div>
+    <div class="stat-l">Tomorrow School / нед</div>
+    <div class="stat-bar" style="background:var(--school);width:100%"></div>
+  </div>
+  <div class="stat">
+    <div class="stat-n" style="color:#6ee7b7">~16<span class="stat-u">ч</span></div>
+    <div class="stat-l">IELTS подготовка / нед</div>
+    <div class="stat-bar" style="background:var(--ielts);width:76%"></div>
+  </div>
+  <div class="stat">
+    <div class="stat-n" style="color:#93c5fd">~13<span class="stat-u">ч</span></div>
+    <div class="stat-l">Работа / нед</div>
+    <div class="stat-bar" style="background:var(--work);width:62%"></div>
+  </div>
+  <div class="stat">
+    <div class="stat-n" style="color:#fca5a5">5<span class="stat-u">дн</span></div>
+    <div class="stat-l">Спорт (3 зал + 2 бег)</div>
+    <div class="stat-bar" style="background:var(--sport);width:71%"></div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="li"><span class="ld" style="background:var(--school)"></span>Tomorrow School</div>
+  <div class="li"><span class="ld" style="background:var(--work)"></span>Работа</div>
+  <div class="li"><span class="ld" style="background:var(--ielts)"></span>TopTier IELTS</div>
+  <div class="li"><span class="ld" style="background:var(--english)"></span>Английский</div>
+  <div class="li"><span class="ld" style="background:var(--club)"></span>Speaking Club</div>
+  <div class="li"><span class="ld" style="background:var(--sport)"></span>Спорт</div>
+</div>
+
+<div class="note">// speaking club вт/чт 17:00–17:50 · toptier пн/ср/пт 21:30–23:00 · вс — полный выходной</div>
+
+</body>
+</html>
